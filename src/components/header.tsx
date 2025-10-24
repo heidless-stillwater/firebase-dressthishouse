@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { FolderKanban, User, LogOut, LayoutDashboard } from 'lucide-react';
+import { FolderKanban, User, LogOut, LayoutDashboard, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useUser, useAuth } from '@/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -66,6 +66,14 @@ export function Header() {
             >
               Contact
             </Link>
+             {user && (
+                <Link
+                    href="/admin/contacts"
+                    className="text-foreground/60 transition-colors hover:text-foreground/80"
+                >
+                    Messages
+                </Link>
+             )}
           </nav>
         </div>
         <div className="flex flex-1 items-center justify-end gap-4">
@@ -101,6 +109,12 @@ export function Header() {
                   <Link href="/">
                     <LayoutDashboard className="mr-2 h-4 w-4" />
                     <span>Dashboard</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/admin/contacts">
+                    <MessageSquare className="mr-2 h-4 w-4" />
+                    <span>Messages</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
