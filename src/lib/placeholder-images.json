@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "contact-us-banner",
+      "description": "A modern office setting for a contact page banner",
+      "imageUrl": "https://images.unsplash.com/photo-1703669020883-66f3e77ae929?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxvZmZpY2UlMjBjb250YWN0fGVufDB8fHx8MTc2MTMyNzMwMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "office contact"
+    },
+    {
+      "id": "summer-sunset",
+      "description": "A beautiful summer sunset over a beach",
+      "imageUrl": "https://images.unsplash.com/photo-1564857170584-618e2724a497?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzdW1tZXIlMjBzdW5zZXR8ZW58MHx8fHwxNzYxMzI3Mjk5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "summer sunset"
+    },
+    {
+      "id": "mountain-trip",
+      "description": "A scenic view of mountains from a trip",
+      "imageUrl": "https://images.unsplash.com/photo-1611080402167-ed75bae6df32?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtb3VudGFpbiUyMGxhbmRzY2FwZXxlbnwwfHx8fDE3NjEyMjA4ODN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mountain landscape"
+    }
+  ]
 }
