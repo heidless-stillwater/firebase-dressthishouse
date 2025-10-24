@@ -13,10 +13,14 @@ import type { FileItem } from "@/lib/types";
 import { FileCard } from "@/components/file-card";
 import { FileListItem } from "@/components/file-list-item";
 import { useToast } from "@/hooks/use-toast";
+import { useUser } from "@/firebase";
+import Link from "next/link";
+
 
 type ViewMode = "grid" | "list";
 
 export default function Home() {
+  const { user, isUserLoading } = useUser();
   const [files, setFiles] = useState<FileItem[]>(mockFiles);
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
@@ -36,6 +40,14 @@ export default function Home() {
   }, [files, searchQuery]);
 
   const handleUploadClick = () => {
+    if (!user) {
+        toast({
+            title: "Authentication Required",
+            description: "You need to be logged in to upload files.",
+            variant: "destructive"
+        })
+        return;
+    }
     fileInputRef.current?.click();
   };
   
@@ -83,6 +95,36 @@ export default function Home() {
       setFileToDelete(null);
     }
   };
+
+  if (isUserLoading) {
+    return (
+      <div className="flex flex-col min-h-screen bg-background">
+        <Header />
+        <div className="flex-1 flex items-center justify-center">
+            <div className="text-center">
+                <p className="text-muted-foreground">Loading...</p>
+            </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex flex-col min-h-screen bg-background">
+        <Header />
+        <main className="flex-1">
+            <div className="container mx-auto py-20 px-4 text-center">
+                <h1 className="text-4xl font-bold mb-4">Welcome to FileVerse</h1>
+                <p className="text-lg text-muted-foreground mb-8">Your personal file universe. Sign in to manage your files.</p>
+                <Button asChild variant="accent" size="lg">
+                    <Link href="/login">Get Started</Link>
+                </Button>
+            </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
