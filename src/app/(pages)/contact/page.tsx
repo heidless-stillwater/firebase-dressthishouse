@@ -53,6 +53,7 @@ export default function ContactPage() {
       name: "",
       email: "",
       message: "",
+      attachment: undefined,
     },
   })
 
@@ -175,7 +176,7 @@ export default function ContactPage() {
                     <FormField
                       control={form.control}
                       name="attachment"
-                      render={({ field: { onChange, ...rest } }) => (
+                      render={({ field: { onChange, value, ...rest } }) => (
                         <FormItem>
                           <FormLabel>Attachment (optional)</FormLabel>
                            <FormControl>
