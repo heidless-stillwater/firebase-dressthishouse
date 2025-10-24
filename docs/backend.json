@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user account in the FileVerse application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "profileName": {
+          "type": "string",
+          "description": "The name of the user that is displayed in the profile."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "profileName"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. Path-based ownership ensures only the authenticated user can access their data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user. This matches the Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/files/{fileId}",
+        "definition": {
+          "entityName": "File",
+          "schema": {
+            "$ref": "#/backend/entities/File"
+          },
+          "description": "Stores metadata about user files. Path-based ownership guarantees that only the authenticated user can manage their files.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns the file."
+            },
+            {
+              "name": "fileId",
+              "description": "The unique identifier of the file."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/contacts/{contactId}",
+        "definition": {
+          "entityName": "Contact",
+          "schema": {
+            "$ref": "#/backend/entities/Contact"
+          },
+          "description": "Stores contact form submissions.  No specific authorization requirements beyond rate limiting and basic validation.",
+          "params": [
+            {
+              "name": "contactId",
+              "description": "The unique identifier of the contact submission."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure secure user authentication and file management within the FileVerse application. User data is stored in a dedicated collection (`/users/{userId}`) with path-based ownership for private data, ensuring that only the authenticated user can access their profile. File metadata is stored under each user (`/users/{userId}/files/{fileId}`), providing clear ownership and simplified security rules. This approach eliminates the need for complex `get()` calls in security rules, ensuring authorization independence. To support QAPs, particularly listing files securely, the structure segregates file metadata under the user's document, preventing unauthorized access to other users' files. The design incorporates denormalization where necessary to maintain data integrity and optimize query performance. Contact form submissions are stored in a separate `/contacts` collection for easy management."
+  }
+}
