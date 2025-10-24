@@ -6,12 +6,16 @@ import { collection, query, orderBy } from 'firebase/firestore';
 import { Header } from '@/components/header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { format } from 'date-fns';
+import { Button } from '@/components/ui/button';
+import { Download } from 'lucide-react';
+import Link from 'next/link';
 
 interface Contact {
   id: string;
   name: string;
   email: string;
   message: string;
+  attachmentUrl?: string;
   createdAt: {
     seconds: number;
     nanoseconds: number;
@@ -57,7 +61,15 @@ export default function AdminContactsPage() {
                         </div>
                       </CardHeader>
                       <CardContent>
-                        <p>{contact.message}</p>
+                        <p className="mb-4">{contact.message}</p>
+                        {contact.attachmentUrl && (
+                            <Button asChild variant="outline" size="sm">
+                                <Link href={contact.attachmentUrl} target="_blank" rel="noopener noreferrer">
+                                    <Download className="mr-2 h-4 w-4" />
+                                    Download Attachment
+                                </Link>
+                            </Button>
+                        )}
                       </CardContent>
                     </Card>
                   ))}

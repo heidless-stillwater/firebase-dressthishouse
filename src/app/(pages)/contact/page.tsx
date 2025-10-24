@@ -21,8 +21,10 @@ import { Header } from "@/components/header"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Paperclip } from "lucide-react"
 import { PlaceHolderImages } from '@/lib/placeholder-images'
-import { useFirestore, addDocumentNonBlocking } from "@/firebase"
+import { useFirestore, addDocumentNonBlocking, useStorage } from "@/firebase"
 import { collection } from "firebase/firestore"
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
+import { useState } from "react"
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -42,6 +44,8 @@ const formSchema = z.object({
 export default function ContactPage() {
   const { toast } = useToast()
   const firestore = useFirestore();
+  const storage = useStorage();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -52,21 +56,40 @@ export default function ContactPage() {
     },
   })
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    const contactsCollection = collection(firestore, 'contacts');
-    // Exclude the attachment from the data sent to Firestore
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
     const { attachment, ...contactData } = values;
+    let attachmentUrl = "";
 
-    addDocumentNonBlocking(contactsCollection, {
-      ...contactData,
-      createdAt: new Date(),
-    });
-
-    toast({
-      title: "Message Sent!",
-      description: "Thanks for reaching out. We'll get back to you soon.",
-    })
-    form.reset();
+    try {
+        if (attachment && attachment instanceof File && storage) {
+          const storageRef = ref(storage, `contact-attachments/${new Date().toISOString()}_${attachment.name}`);
+          const uploadResult = await uploadBytes(storageRef, attachment);
+          attachmentUrl = await getDownloadURL(uploadResult.ref);
+        }
+    
+        const contactsCollection = collection(firestore, 'contacts');
+        addDocumentNonBlocking(contactsCollection, {
+          ...contactData,
+          ...(attachmentUrl && { attachmentUrl }),
+          createdAt: new Date(),
+        });
+    
+        toast({
+          title: "Message Sent!",
+          description: "Thanks for reaching out. We'll get back to you soon.",
+        })
+        form.reset();
+    } catch (error) {
+        console.error("Error submitting form: ", error);
+        toast({
+            title: "Submission Error",
+            description: "There was an error submitting your message. Please try again.",
+            variant: "destructive"
+        })
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   const contactImage = PlaceHolderImages.find(p => p.id === 'contact-us-banner');
@@ -152,7 +175,7 @@ export default function ContactPage() {
                     <FormField
                       control={form.control}
                       name="attachment"
-                      render={({ field: { onChange, value, ...rest } }) => (
+                      render={({ field: { onChange, ...rest } }) => (
                         <FormItem>
                           <FormLabel>Attachment (optional)</FormLabel>
                            <FormControl>
@@ -165,7 +188,9 @@ export default function ContactPage() {
                         </FormItem>
                       )}
                     />
-                    <Button type="submit" className="w-full sm:w-auto" variant="accent">Send Message</Button>
+                    <Button type="submit" className="w-full sm:w-auto" variant="accent" disabled={isSubmitting}>
+                      {isSubmitting ? 'Sending...' : 'Send Message'}
+                    </Button>
                   </form>
                 </Form>
               </CardContent>
