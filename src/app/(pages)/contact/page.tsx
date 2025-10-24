@@ -54,8 +54,11 @@ export default function ContactPage() {
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     const contactsCollection = collection(firestore, 'contacts');
+    // Exclude the attachment from the data sent to Firestore
+    const { attachment, ...contactData } = values;
+
     addDocumentNonBlocking(contactsCollection, {
-      ...values,
+      ...contactData,
       createdAt: new Date(),
     });
 
