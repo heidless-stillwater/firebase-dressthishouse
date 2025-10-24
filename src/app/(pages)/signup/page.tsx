@@ -25,9 +25,10 @@ import {
 import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FirebaseError } from 'firebase/app';
 import { doc } from 'firebase/firestore';
+import { useUser } from '@/firebase';
 
 const formSchema = z
   .object({
@@ -52,7 +53,14 @@ export default function SignupPage() {
   const auth = useAuth();
   const firestore = useFirestore();
   const router = useRouter();
+  const { user, isUserLoading } = useUser();
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isUserLoading && user) {
+      router.push('/');
+    }
+  }, [user, isUserLoading, router]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -90,7 +98,7 @@ export default function SignupPage() {
         title: 'Account Created',
         description: 'You have successfully created an account.',
       });
-      router.push('/');
+      // The useEffect will handle the redirect
     } catch (error) {
       console.error('Signup error:', error);
       let errorMessage = 'An unexpected error occurred. Please try again.';
@@ -110,6 +118,14 @@ export default function SignupPage() {
     } finally {
         setIsLoading(false);
     }
+  }
+
+  if (isUserLoading || user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <p className="text-muted-foreground">Loading...</p>
+      </div>
+    );
   }
 
   return (

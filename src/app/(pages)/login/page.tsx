@@ -25,8 +25,9 @@ import {
 import { useAuth } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FirebaseError } from 'firebase/app';
+import { useUser } from '@/firebase';
 
 const formSchema = z.object({
   email: z.string().email({
@@ -41,7 +42,14 @@ export default function LoginPage() {
   const { toast } = useToast();
   const auth = useAuth();
   const router = useRouter();
+  const { user, isUserLoading } = useUser();
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isUserLoading && user) {
+      router.push('/');
+    }
+  }, [user, isUserLoading, router]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -59,7 +67,7 @@ export default function LoginPage() {
         title: 'Logged In',
         description: 'You have successfully logged in.',
       });
-      router.push('/');
+      // The useEffect will handle the redirect
     } catch (error) {
       console.error('Login error:', error);
       let errorMessage = 'An unexpected error occurred. Please try again.';
@@ -86,6 +94,14 @@ export default function LoginPage() {
     } finally {
         setIsLoading(false);
     }
+  }
+
+  if (isUserLoading || user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <p className="text-muted-foreground">Loading...</p>
+      </div>
+    );
   }
 
   return (
